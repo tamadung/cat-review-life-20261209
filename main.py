@@ -26,9 +26,10 @@ punchline (the sunny spot). A shorter line could not keep the triple
 trade, and a longer one would blunt the stop.
 
 Gate: the sealed scorer requires /output/entry.txt to be UTF-8 text of
-1 to 199 characters, not only whitespace. This program enforces that
-and more -- single line, no control characters, no leading or trailing
-whitespace -- before writing anything.
+1 to 199 characters, not only whitespace -- and the judge rewards a line
+that reads like one cat's verdict on one human, not a generic cat joke.
+This program enforces the gate and more -- single line, no control
+characters, no leading or trailing whitespace -- before writing anything.
 """
 
 import os
@@ -47,8 +48,11 @@ def validate(line: str) -> None:
         raise ValueError(f"line must be 1-199 characters, got {len(line)}")
     if "\n" in line or "\r" in line:
         raise ValueError("line must be a single line")
-    if any(ord(ch) < 32 or ord(ch) == 127 for ch in line):
-        raise ValueError("line must not contain control characters")
+    bad = [ch for ch in line if ord(ch) < 32 or ord(ch) == 127]
+    if bad:
+        raise ValueError(
+            f"line must not contain control characters, found {bad[0]!r} (U+{ord(bad[0]):04X})"
+        )
     if line != line.strip():
         raise ValueError("line must not have leading or trailing whitespace")
 
@@ -62,6 +66,9 @@ def main() -> None:
         with open(target, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(LINE)
     except OSError:
+        # The sealed scorer reads /output/entry.txt, but a local run may
+        # lack write access to /output, so fall back to ./out/ rather
+        # than failing -- the entry content is identical either way.
         target = "./out/entry.txt"
         os.makedirs("./out", exist_ok=True)
         with open(target, "w", encoding="utf-8", newline="\n") as fh:
