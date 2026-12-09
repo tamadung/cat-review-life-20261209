@@ -15,7 +15,7 @@ The line, and how it meets the judge brief (criteria in priority order):
    conducted with feline disdain ("sold", not "chose"). The cat does not
    care about the promotion; it cares about the sun and the lap.
 3. Comic timing: three parallel "sold X for Y" beats build the bill, then
-   the line stops dead on the four-word punch — "I kept the sunny spot."
+   the line stops dead on the five-word punch — "I kept the sunny spot."
    The laugh comes from where the sentence chooses to stop: the cat, not
    the human, is the one who came out ahead.
 4. Originality: not a stock cat meme — no keyboard-sitting, no knocking
@@ -42,8 +42,16 @@ LINE = (
 
 def validate(line: str) -> None:
     """Enforce the competition gate: 1-199 chars, one line, no control
-    characters, not only whitespace."""
+    characters, not only whitespace. Leading/trailing whitespace is also
+    rejected: the gate counts every character, so padding would spend the
+    199-char budget on nothing and a padded line is not the line as
+    written."""
     assert line.strip(), "line must not be empty or only whitespace"
+    assert line == line.strip(), (
+        "line must not start or end with whitespace; "
+        f"found {line[: len(line) - len(line.lstrip())]!r} / "
+        f"{line[len(line.rstrip()):]!r}"
+    )
     assert 1 <= len(line) <= 199, f"char count {len(line)} outside 1-199"
     assert "\n" not in line and "\r" not in line, "line must be a single line"
     assert all(ord(c) >= 32 for c in line), (
@@ -57,6 +65,7 @@ def main() -> None:
 
     target = "/output/entry.txt"
     try:
+        # Sealed-scorer path: the scorer reads exactly this file.
         os.makedirs("/output", exist_ok=True)
         with open(target, "w", encoding="utf-8") as f:
             f.write(LINE)
